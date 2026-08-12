@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fixing Your Wi-Fi Connection ✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(148, 210, 255, 0.85);
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(148, 210, 255, 0.8);
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      from { transform: translateY(110vh) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      to { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 34px 26px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 1;
+      animation: cardIn 0.7s ease;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h2 {
+      background: linear-gradient(90deg, #f472b6, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+      font-size: 1.4rem;
+    }
+
+    .router-container {
+      margin: 28px 0 18px;
+      position: relative;
+    }
+
+    .router {
+      width: 150px;
+      height: 74px;
+      background: linear-gradient(160deg, #3b4a63, #2a3547);
+      border-radius: 14px;
+      margin: 0 auto;
+      position: relative;
+      border: 2px solid #475569;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: box-shadow 0.5s ease;
+    }
+
+    .router.powered {
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .antenna {
+      position: absolute;
+      top: -40px;
+      width: 8px;
+      height: 40px;
+      background: #475569;
+      border-radius: 4px;
+      transform-origin: bottom center;
+      transition: background 0.5s ease;
+    }
+
+    .antenna.left { left: 22px; transform: rotate(-8deg); }
+    .antenna.right { right: 22px; transform: rotate(8deg); }
+    .antenna.powered { background: #64748b; }
+
+    .led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      transition: all 0.5s ease;
+    }
+
+    .led.active {
+      background: #22c55e;
+      box-shadow: 0 0 15px #22c55e;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .wifi-waves {
+      font-size: 2rem;
+      margin-bottom: 4px;
+      opacity: 0.25;
+      transition: all 0.5s ease;
+    }
+
+    .wifi-waves.active {
+      opacity: 1;
+      color: #38bdf8;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    .speed-meter {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin: 16px 0 6px;
+      font-weight: 600;
+      transition: color 0.4s ease;
+    }
+
+    .speed-meter.connected { color: #38bdf8; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 12px 0 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #a855f7, #38bdf8);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .btn-plug {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(168, 85, 247, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-plug:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 22px rgba(168, 85, 247, 0.6);
+    }
+
+    .btn-plug:active { transform: scale(0.97); }
+
+    .btn-plug:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .message-box {
+      display: none;
+      margin-top: 26px;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 22px 20px;
+      border-radius: 16px;
+      border-left: 4px solid #a855f7;
+    }
+
+    .message-box p {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .message-box p.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-box p strong {
+      color: #f472b6;
+    }
+
+    .replay-btn {
+      display: none;
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #94a3b8;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      border-color: #a855f7;
+      color: #a855f7;
+    }
+
+    .plugs-hint {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .plugs-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .plug-item {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px dashed rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 90px;
+    }
+
+    .plug-item:hover {
+      border-color: #a855f7;
+      transform: translateY(-2px);
+    }
+
+    .plug-item.connected {
+      border: 1.5px solid #22c55e;
+      background: rgba(34, 197, 94, 0.1);
+      cursor: default;
+      transform: none;
+    }
+
+    .plug-icon {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      transition: transform 0.3s ease;
+    }
+
+    .plug-item.connected .plug-icon {
+      animation: plugPop 0.4s ease;
+    }
+
+    @keyframes plugPop {
+      0% { transform: scale(0.7); }
+      60% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    .plug-label {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .plug-item.connected .plug-label {
+      color: #22c55e;
+    }
+
+    .strong-msg {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 16px;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    .strong-msg.show {
+      opacity: 1;
+      height: auto;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="card">
+    <h2>Wi-Fi Troubleshooting Hub 📶</h2>
+    <p style="color: #94a3b8; font-size: 0.85rem;">Signal Lost: Wi-Fi guy failed. Manual fix required.</p>
+
+    <div class="router-container">
+      <div class="wifi-waves" id="waves">📶</div>
+      <div class="router" id="router">
+        <div class="antenna left" id="ant-left"></div>
+        <div class="antenna right" id="ant-right"></div>
+        <div class="led" id="led1"></div>
+        <div class="led" id="led2"></div>
+        <div class="led" id="led3"></div>
+      </div>
+    </div>
+
+    <div class="speed-meter" id="statusText">Status: Disconnected (0 Kbps)</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="plugs-section" id="plugsSection">
+      <p class="plugs-hint">plug everything in to make our connection strong 🔌</p>
+      <div class="plugs-row">
+        <div class="plug-item" id="plug-power" onclick="plugIn('power')">
+          <div class="plug-icon">🔌</div>
+          <div class="plug-label">Power</div>
+        </div>
+        <div class="plug-item" id="plug-lan" onclick="plugIn('lan')">
+          <div class="plug-icon">🌐</div>
+          <div class="plug-label">Connection</div>
+        </div>
+        <div class="plug-item" id="plug-signal" onclick="plugIn('signal')">
+          <div class="plug-icon">📡</div>
+          <div class="plug-label">Signal</div>
+        </div>
+      </div>
+      <p class="strong-msg" id="strongMsg">connection getting stronger... 💪</p>
+    </div>
+
+    <button class="btn-plug" id="plugBtn" onclick="fixWifi()" disabled>Plug everything in first 🔌</button>
+
+    <div class="message-box" id="msgBox">
+      <p style="font-size: 1.1rem; color: #38bdf8; font-weight: bold;">Connection Restored: 100% Speed ⚡</p>
+      
+      <p>Okay so... since the Wi-Fi is finally fixed, there's something I really want to tell you. 🤍</p>
+
+      <p>First off, if anything I said yesterday came off as annoying or wrong, I'm genuinely sorry! My choice of words was bad, and my timing was totally off. When I mentioned the Wi-Fi guy giving his number, I promise I wasn't judging or doubting you at all—I was just trying to be playfully possessive and tease you. But then I realized you were already stressed about your dad asking. My bad, truly! 🙏</p>
+
+      <p>And about that <strong>"chote ho"</strong> text... please don't let it mess with your head! I was strictly talking about age and vibe, not making fun of your height or anything at all. But honestly, height, age, or whatever else—<strong>you are literally 100% perfect just the way you are.</strong> No cap. ✨</p>
+
+      <p>I don't think I've told you this properly yet, but meeting you was easily one of the best moments for me recently. I was literally overthinking everything before seeing you, trying to act all cool and calm while being super nervous on the inside! But the second I saw you, all that nervousness just turned into comfort. You have this effortless charm, the cutest smile, and a vibe that makes talking to you the best part of my day.</p>
+
+      <p>You're super smart, effortlessly cute (even when you're failing at 2 Truths 1 Lie 😜), and honestly, you hold a super special place in my head right now. That's why you get 100% priority responses from me, no matter what. 🤍</p>
+
+      <p>I know yesterday ended on a slightly heavy note because of all the college fatigue and Wi-Fi drama, but I wanted you to read this today and have an instant smile on your face. Go have a wonderful day, eat a great breakfast, and remember that you're amazing.</p>
+
+      <p>And hey... next time the Wi-Fi acts up, you know who actually holds the router key now! 😉🚀</p>
+    </div>
+
+    <button class="replay-btn" id="replayBtn" onclick="location.reload()">↻ reconnect again</button>
+  </div>
+
+  <script>
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (8 + Math.random() * 10) + 's';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.width = p.style.height = (2 + Math.random() * 2) + 'px';
+      particlesContainer.appendChild(p);
+    }
+
+    function plugIn(id) {
+      const item = document.getElementById('plug-' + id);
+      if (item.classList.contains('connected')) return;
+      item.classList.add('connected');
+
+      const allPlugs = document.querySelectorAll('.plug-item');
+      const connectedCount = document.querySelectorAll('.plug-item.connected').length;
+
+      if (connectedCount === 1) {
+        document.getElementById('strongMsg').classList.add('show');
+      }
+
+      if (connectedCount === allPlugs.length) {
+        const btn = document.getElementById('plugBtn');
+        btn.disabled = false;
+        btn.innerText = "Plug In & Boost Signal 🔌";
+        document.getElementById('strongMsg').innerText = "all plugged in — connection is strong now 💪✨";
+      }
+    }
+
+    function fixWifi() {
+      document.getElementById('plugBtn').style.display = 'none';
+      document.getElementById('plugsSection').style.display = 'none';
+      document.getElementById('statusText').innerText = "Connecting... Cable Plugged In ⚡";
+      document.getElementById('router').classList.add('powered');
+      document.getElementById('ant-left').classList.add('powered');
+      document.getElementById('ant-right').classList.add('powered');
+
+      const bar = document.getElementById('progressBar');
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 8 + 4;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+        }
+        bar.style.width = progress + '%';
+      }, 350);
+
+      setTimeout(() => {
+        document.getElementById('led1').classList.add('active');
+      }, 900);
+      setTimeout(() => {
+        document.getElementById('led2').classList.add('active');
+      }, 1900);
+      setTimeout(() => {
+        document.getElementById('led3').classList.add('active');
+        document.getElementById('waves').classList.add('active');
+        document.getElementById('statusText').innerText = "Status: Connected (1000 Mbps - Ultra Fast 🚀)";
+        document.getElementById('statusText').classList.add('connected');
+        document.getElementById('msgBox').style.display = 'block';
+
+        const paragraphs = document.querySelectorAll('#msgBox p');
+        paragraphs.forEach((p, i) => {
+          setTimeout(() => p.classList.add('show'), i * 450);
+        });
+
+        setTimeout(() => {
+          document.getElementById('replayBtn').style.display = 'inline-block';
+        }, paragraphs.length * 450 + 300);
+      }, 3200);
+    }
+  </script>
+
+</body>
+</html>
+
+
